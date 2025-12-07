@@ -1,10 +1,9 @@
 package common
 
-class Input(filepath: String) {
+class Input(val filepath: String) {
 
     val content = DailyChallenge::class.java.getResource(filepath)!!.readText().trimEnd()
     val values: List<String> = content.lines()
-
 
     fun toInt() = values.map { it.toInt() }
     fun toLong() = values.map { it.toLong() }

@@ -11,12 +11,12 @@ internal class Day6Test : DailyChallengeTest {
     @Test
     fun `puzzle 1`() {
         val result = puzzle1(challenge)
-        assertEquals(0L, result)
+        assertEquals(4277556L, result)
     }
 
     @Test
     fun `puzzle 2`() {
         val result = puzzle2(challenge)
-        assertEquals(0L, result)
+        assertEquals(3263827L, result)
     }
 }
