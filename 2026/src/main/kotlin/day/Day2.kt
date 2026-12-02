@@ -2,7 +2,6 @@ package day
 
 import common.DailyChallenge
 import common.Input
-import kotlin.text.forEach
 
 class Day2 : DailyChallenge {
     val m = mapOf(
@@ -18,17 +17,7 @@ class Day2 : DailyChallenge {
 
     override fun puzzle2(input: Input) = input.singleValue.toCharArray().sortedByDescending { c -> if (c == 'r') 100 else m[c]!! }.joinToString("").totalDistance()
 
-    private fun String.totalDistance(): Long {
-        var distance = 0L
-        var latest = 'r'
-        this.forEach { c ->
-            val indexOfLatest = m[latest]!!
-            val indexOfCurrent = m[c]!!
-            distance += indexOfCurrent.distance(indexOfLatest)
-            latest = c
-        }
-        return distance
-    }
+    private fun String.totalDistance() = this.zipWithNext { a, b -> m[b]!!.distance(m[a]!!) }.sum() + 6L
 
     private fun Int.distance(other: Int) = if (this == other) m.size else (this - other).mod(m.size)
 }
