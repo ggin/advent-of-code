@@ -1,5 +1,5 @@
-import day.Day1
+import day.Day3
 
 fun main() {
-    Day1().run()
+    Day3().run()
 }

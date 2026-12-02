@@ -9,17 +9,15 @@ internal class Day2Test : DailyChallengeTest {
 
     private val challenge = Day2()
 
-    @Disabled("Not solved yet")
     @Test
     fun `puzzle 1`() {
         val result = puzzle1(challenge)
-        assertEquals(0L, result)
+        assertEquals(16L, result)
     }
 
-    @Disabled("Not solved yet")
     @Test
     fun `puzzle 2`() {
         val result = puzzle2(challenge)
-        assertEquals(0L, result)
+        assertEquals(32L, result)
     }
 }
