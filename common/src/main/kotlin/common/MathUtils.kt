@@ -22,3 +22,17 @@ fun modPow(base: Long, exponent: Long, modulus: Long): Long {
 }
 
 fun manhattan(a: Pair<Int, Int>, b: Pair<Int, Int>) = abs(a.first - b.first) + abs(a.second - b.second)
+
+fun conversion(value: Long, base: Int): Long {
+    require(value >= 0) { "value must be >= 0" }
+    require(base in 2..10) { "base must be in 2..10" }
+    var remaining = value
+    var place = 1L
+    var result = 0L
+    while (remaining > 0) {
+        result += remaining % base * place
+        remaining /= base
+        place *= 10
+    }
+    return result
+}

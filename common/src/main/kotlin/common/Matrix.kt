@@ -5,26 +5,26 @@ package common
  */
 data class Matrix<T>(val matrix: List<List<T>>) {
 
-    val xCount = matrix.size
-    val yCount = matrix.firstOrNull()?.size ?: 0
-
-    fun at(xy: Pair<Int, Int>) = at(xy.first, xy.second)
-
-    fun at(x: Int, y: Int): Value<T>? {
-        if (!contains(x, y)) return null
-        return Value(matrix[x][y], Pair(x, y))
+    val rowCount = matrix.size
+    val colCount = matrix.firstOrNull()?.size ?: 0
+    private val cells: List<List<Value<T>>> by lazy {
+        List(rowCount) { r -> List(colCount) { c -> Value(matrix[r][c], Pair(r, c)) } }
     }
 
-    fun contains(xy: Pair<Int, Int>) = contains(xy.first, xy.second)
+    fun at(rowCol: Pair<Int, Int>) = at(rowCol.first, rowCol.second)
 
-    fun contains(x: Int, y: Int) = x in 0..<xCount && y in 0..<yCount
+    fun at(row: Int, col: Int): Value<T>? =
+        if (contains(row, col)) cells[row][col] else null
 
-    fun values(): List<Value<T>> =
-        matrix.flatMapIndexed { x, row -> row.mapIndexed { y, v -> Value(v, Pair(x, y)) } }
+    fun contains(rowCol: Pair<Int, Int>) = contains(rowCol.first, rowCol.second)
 
-    fun row(x: Int): List<T> = matrix[x]
+    fun contains(row: Int, col: Int) = row in 0..<rowCount && col in 0..<colCount
 
-    fun column(y: Int): List<T> = matrix.map { it[y] }
+    fun values(): List<Value<T>> = cells.flatten()
+
+    fun row(row: Int): List<T> = matrix[row]
+
+    fun column(col: Int): List<T> = matrix.map { it[col] }
 
     fun findFirst(t: T): Value<T>? = values().firstOrNull { it.value == t }
 
@@ -33,55 +33,55 @@ data class Matrix<T>(val matrix: List<List<T>>) {
     fun count(predicate: (T) -> Boolean) = matrix.sumOf { row -> row.count(predicate) }
 
     fun <R> map(transform: (Value<T>) -> R): Matrix<R> =
-        Matrix(matrix.mapIndexed { x, row -> row.mapIndexed { y, v -> transform(Value(v, Pair(x, y))) } })
+        Matrix(matrix.mapIndexed { row, rowContent -> rowContent.mapIndexed { col, v -> transform(Value(v, Pair(row, col))) } })
 
-    fun transpose() = Matrix(List(yCount) { column(it) })
+    fun transpose() = Matrix(List(colCount) { column(it) })
 
     /** Returns a copy with one cell replaced; only the affected row is rebuilt. */
-    fun set(xy: Pair<Int, Int>, value: T): Matrix<T> {
-        require(contains(xy)) { "$xy is outside the ${xCount}x$yCount matrix" }
-        return Matrix(matrix.mapIndexed { x, row ->
-            if (x == xy.first) row.mapIndexed { y, v -> if (y == xy.second) value else v } else row
+    fun set(rowCol: Pair<Int, Int>, value: T): Matrix<T> {
+        require(contains(rowCol)) { "$rowCol is outside the ${colCount}x$rowCount matrix" }
+        return Matrix(matrix.mapIndexed { row, rowContent ->
+            if (row == rowCol.first) rowContent.mapIndexed { col, v -> if (col == rowCol.second) value else v } else rowContent
         })
     }
 
-    fun set(x: Int, y: Int, value: T) = set(Pair(x, y), value)
+    fun set(row: Int, col: Int, value: T) = set(Pair(row, col), value)
 
-    /** In-bounds orthogonal neighbours of [xy]. */
-    fun neighbours(xy: Pair<Int, Int>): List<Value<T>> =
-        Direction.entries.mapNotNull { at(it.move(xy)) }
+    /** In-bounds orthogonal neighbours of [rowCol]. */
+    fun neighbours(rowCol: Pair<Int, Int>): List<Value<T>> =
+        Direction.entries.mapNotNull { at(it.move(rowCol)) }
 
-    /** In-bounds neighbours of [xy] including diagonals. */
-    fun neighboursWithDiagonals(xy: Pair<Int, Int>): List<Value<T>> =
+    /** In-bounds neighbours of [rowCol] including diagonals. */
+    fun neighboursWithDiagonals(rowCol: Pair<Int, Int>): List<Value<T>> =
         combineIntoPairs(-1..1)
             .filter { it != Pair(0, 0) }
-            .mapNotNull { at(xy.first + it.first, xy.second + it.second) }
+            .mapNotNull { at(rowCol.first + it.first, rowCol.second + it.second) }
 
     fun allValidDirections(v: Value<T>): List<DirectionalValue<T>> =
-        Direction.allDirections(v.xy).mapNotNull { (xy, direction) ->
-            at(xy)?.let { DirectionalValue(it.value, it.xy, direction) }
+        Direction.allDirections(v.rowCol).mapNotNull { (rowCol, direction) ->
+            at(rowCol)?.let { DirectionalValue(it.value, it.rowCol, direction) }
         }
 
     override fun toString() = matrix.joinToString("\n") { it.joinToString("") }
 
     fun print() = println(this)
 
-    open class Value<T>(val value: T, val xy: Pair<Int, Int>) {
-        val x get() = xy.first
-        val y get() = xy.second
+    open class Value<T>(val value: T, val rowCol: Pair<Int, Int>) {
+        val row get() = rowCol.first
+        val col get() = rowCol.second
 
-        override fun toString() = "Value(x=$x, y=$y, value=$value)"
+        override fun toString() = "Value(row=$row, col=$col, value=$value)"
 
         override fun equals(other: Any?): Boolean {
             if (this === other) return true
             if (other !is Value<*>) return false
-            return value == other.value && xy == other.xy
+            return value == other.value && rowCol == other.rowCol
         }
 
-        override fun hashCode() = 31 * (value?.hashCode() ?: 0) + xy.hashCode()
+        override fun hashCode() = 31 * (value?.hashCode() ?: 0) + rowCol.hashCode()
     }
 
-    class DirectionalValue<T>(value: T, xy: Pair<Int, Int>, val direction: Direction) : Value<T>(value, xy)
+    class DirectionalValue<T>(value: T, rowCol: Pair<Int, Int>, val direction: Direction) : Value<T>(value, rowCol)
 
     enum class Direction(val dx: Int, val dy: Int) {
         UP(-1, 0),

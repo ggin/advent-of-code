@@ -64,7 +64,7 @@ class MatrixTest {
 
     @Test
     fun `finds and transposes`() {
-        assertEquals(1 to 2, m.findFirst(6)?.xy)
+        assertEquals(1 to 2, m.findFirst(6)?.rowCol)
         assertEquals(listOf(listOf(1, 4, 7), listOf(2, 5, 8), listOf(3, 6, 9)), m.transpose().matrix)
         assertEquals(listOf(3, 6, 9), m.column(2))
         assertEquals(4, m.count { it % 2 == 0 })
@@ -122,6 +122,56 @@ class MathTest {
 
     @Test
     fun `manhattan`() = assertEquals(7, manhattan(0 to 0, 3 to -4))
+
+    @Test
+    fun `conversion to octal`() {
+        assertEquals(0L, conversion(0, 8))
+        assertEquals(7L, conversion(7, 8))
+        assertEquals(10L, conversion(8, 8))
+        assertEquals(11L, conversion(9, 8))
+        assertEquals(77L, conversion(63, 8))
+        assertEquals(100L, conversion(64, 8))
+        assertEquals(144L, conversion(100, 8))
+        assertEquals(777L, conversion(511, 8))
+        assertEquals(10000L, conversion(4096, 8))
+        assertEquals(361100L, conversion(123456, 8))
+    }
+
+    @Test
+    fun `conversion to binary`() {
+        assertEquals(0L, conversion(0, 2))
+        assertEquals(1L, conversion(1, 2))
+        assertEquals(10L, conversion(2, 2))
+        assertEquals(101L, conversion(5, 2))
+        assertEquals(1010L, conversion(10, 2))
+        assertEquals(11111111L, conversion(255, 2))
+        assertEquals(10000000000L, conversion(1024, 2))
+    }
+
+    @Test
+    fun `conversion to other bases`() {
+        assertEquals(10L, conversion(3, 3))
+        assertEquals(22L, conversion(8, 3))
+        assertEquals(100L, conversion(9, 3))
+        assertEquals(44L, conversion(24, 5))
+        assertEquals(100L, conversion(25, 5))
+        assertEquals(88L, conversion(80, 9))
+        assertEquals(100L, conversion(81, 9))
+    }
+
+    @Test
+    fun `conversion to base 10 is the identity`() {
+        listOf(0L, 7L, 10L, 99L, 123456L).forEach { assertEquals(it, conversion(it, 10)) }
+    }
+
+    @Test
+    fun `conversion agrees with the JDK for bases 2 to 10`() {
+        (2..10).forEach { base ->
+            (0L..5000L).forEach {
+                assertEquals(it.toString(base).toLong(), conversion(it, base), "$it in base $base")
+            }
+        }
+    }
 }
 
 class GraphTest {
